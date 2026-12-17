@@ -2,9 +2,9 @@
   "expo": {
     "name": "Wild Runners",
     "slug": "wild-runners",
-    "version": "1.9.3",
+    "version": "1.9.4",
     "orientation": "landscape",
-    "icon": "./assets/images/icon512px.png",
+    "icon": "./assets/images/iconeWild512px.png",
     "scheme": "runnergame",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -15,9 +15,9 @@
       "package": "com.wfsoft.wildrunners",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/icon512px.png",
-        "backgroundImage": "./assets/images/icon512px.png",
-        "monochromeImage": "./assets/images/icon512px.png"
+        "foregroundImage": "./assets/images/iconeWild512px.png",
+        "backgroundImage": "./assets/images/iconeWild512px.png",
+        "monochromeImage": "./assets/images/iconeWild512px.png"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
