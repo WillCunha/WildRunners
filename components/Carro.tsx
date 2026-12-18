@@ -1,10 +1,12 @@
-
-import type { EquippedCarEquipment, PaintFinishId } from '@/src/types/playerTypes';
-import { carMaps } from '@/src/utils/carMaps';
-import React, { memo, useEffect, useMemo, useRef } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
-import CarEquipmentLayers from './Game/CarEquipmentLayers';
-import SkiaCarBody from './Game/SkiaCarBody';
+import type {
+    EquippedCarEquipment,
+    PaintFinishId,
+} from "@/src/types/playerTypes";
+import { carMaps } from "@/src/utils/carMaps";
+import React, { memo, useEffect, useMemo, useRef } from "react";
+import { Animated, Easing, StyleSheet, View } from "react-native";
+import CarEquipmentLayers from "./Game/CarEquipmentLayers";
+import SkiaCarBody from "./Game/SkiaCarBody";
 
 // Evita refazer a árvore Skia/equipamentos quando apenas a faixa das rodas muda.
 // As cores, acabamentos, peças e decalques continuam reativos.
@@ -37,11 +39,11 @@ function getSpeedBand(speed: number) {
 
 function Carro({
   speed,
-  skin = 'default',
-  carType = 'fusca',
-  carColorFront = '#cc0000',
-  carColorBack = '#000000',
-  paintFinishId = 'solid',
+  skin = "default",
+  carType = "fusca",
+  carColorFront = "#cc0000",
+  carColorBack = "#000000",
+  paintFinishId = "solid",
   equipment,
   renderWidth = 180,
 }: CarroProps) {
@@ -59,10 +61,7 @@ function Carro({
       return;
     }
 
-    const duration =
-      speedBand === 1 ? 650 :
-      speedBand === 2 ? 420 :
-      260;
+    const duration = speedBand === 1 ? 650 : speedBand === 2 ? 420 : 260;
 
     spinAnim.setValue(0);
 
@@ -87,7 +86,7 @@ function Carro({
     () =>
       spinAnim.interpolate({
         inputRange: [0, 1],
-        outputRange: ['0deg', '360deg'],
+        outputRange: ["0deg", "360deg"],
       }),
     [spinAnim],
   );
@@ -189,22 +188,22 @@ export default memo(Carro, arePropsEqual);
 
 const styles = StyleSheet.create({
   carWrapper: {
-    position: 'relative',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    zIndex: 10,
+    position: "relative",
+    justifyContent: "flex-end",
+    alignItems: "center",
+    zIndex: 999,
   },
   carBase: {
-    position: 'absolute',
+    position: "absolute",
     left: 0,
     bottom: 0,
-    zIndex: 10,
+    zIndex: 999,
   },
   carComponents: {
     zIndex: 1,
   },
   wheel: {
-    position: 'absolute',
-    zIndex: 11,
+    position: "absolute",
+    zIndex: 999,
   },
 });
