@@ -3,6 +3,7 @@ import type {
     PaintFinishId,
 } from "@/src/types/playerTypes";
 import { carMaps } from "@/src/utils/carMaps";
+import { sameVisibleAccentColors } from "@/src/utils/equipmentAccent";
 import React, { memo, useEffect, useMemo, useRef } from "react";
 import { Animated, Easing, StyleSheet, View } from "react-native";
 import CarEquipmentLayers from "./Game/CarEquipmentLayers";
@@ -179,6 +180,7 @@ function arePropsEqual(prev: CarroProps, next: CarroProps) {
     prev.equipment?.sideSkirt === next.equipment?.sideSkirt &&
     prev.equipment?.decalque === next.equipment?.decalque &&
     prev.equipment?.decalColor === next.equipment?.decalColor &&
+    sameVisibleAccentColors(prev.equipment, next.equipment) &&
     prev.renderWidth === next.renderWidth &&
     getSpeedBand(prev.speed) === getSpeedBand(next.speed)
   );

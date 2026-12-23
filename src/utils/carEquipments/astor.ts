@@ -1,0 +1,308 @@
+import type { ImageSourcePropType } from "react-native";
+import type { CarEquipmentSet } from "./types";
+
+// Mantenha require() com caminhos estáticos para o Metro.
+const ASTOR_DECAL_IMAGES = {
+  wild_claws:
+    require("@/assets/images/cars/carroceria/astor/decalque/wild_claws.png") as ImageSourcePropType,
+  desert_storm:
+    require("@/assets/images/cars/carroceria/astor/decalque/desert_storm.png") as ImageSourcePropType,
+  toxic_mud:
+    require("@/assets/images/cars/carroceria/astor/decalque/toxic_mud.png") as ImageSourcePropType,
+  skull_rider:
+    require("@/assets/images/cars/carroceria/astor/decalque/skull_rider.png") as ImageSourcePropType,
+  dune_racer:
+    require("@/assets/images/cars/carroceria/astor/decalque/dune_racer.png") as ImageSourcePropType,
+  wf_soft:
+    require("@/assets/images/cars/carroceria/astor/decalque/wf_soft.png") as ImageSourcePropType,
+  wild_runners:
+    require("@/assets/images/cars/carroceria/astor/decalque/wild_runners.png") as ImageSourcePropType,
+  overdrive_01:
+    require("@/assets/images/cars/carroceria/astor/decalque/overdrive_01.png") as ImageSourcePropType,
+  overdrive_02:
+    require("@/assets/images/cars/carroceria/astor/decalque/overdrive_02.png") as ImageSourcePropType,
+  overdrive_03:
+    require("@/assets/images/cars/carroceria/astor/decalque/overdrive_03.png") as ImageSourcePropType
+
+} as const;
+
+export const ASTOR_EQUIPMENTS: CarEquipmentSet = {
+  frontBumpers: [
+    {
+      id: "astor_front_sport_01",
+      name: "Sport I",
+      icon: require("@/assets/images/components/componentsIcons/astor/frontBumpers/front_sport_01.png"),
+      image: require("@/assets/images/cars/carroceria/astor/frontBumper/front_sport_01.png"),
+      requiredLevel: 2,
+      price: 150,
+    },
+    {
+      id: "astor_front_sport_02",
+      name: "Sport II",
+      icon: require("@/assets/images/components/componentsIcons/astor/frontBumpers/front_sport_02.png"),
+      image: require("@/assets/images/cars/carroceria/astor/frontBumper/front_sport_02.png"),
+      requiredLevel: 5,
+      price: 300,
+    },
+    {
+      id: "astor_front_sport_03",
+      name: "Sport III",
+      icon: require("@/assets/images/components/componentsIcons/astor/frontBumpers/front_sport_03.png"),
+      image: require("@/assets/images/cars/carroceria/astor/frontBumper/front_sport_03.png"),
+      requiredLevel: 7,
+      price: 400,
+    },
+    {
+      id: "astor_front_overdrive_01",
+      name: "OverDrive I",
+      icon: require("@/assets/images/components/componentsIcons/astor/frontBumpers/overdrive_01.png"),
+      image: require('@/assets/images/cars/carroceria/astor/frontBumper/overdrive-01/base.png'),
+      accentImage: require('@/assets/images/cars/carroceria/astor/frontBumper/overdrive-01/accent.png'),
+      requiredLevel: 2,
+      price: 150,
+    },
+    {
+      id: "astor_front_overdrive_02",
+      name: "OverDrive II",
+      icon: require("@/assets/images/components/componentsIcons/astor/frontBumpers/overdrive_02.png"),
+      image: require("@/assets/images/cars/carroceria/astor/frontBumper/front_bumper_overdrive-02.png"),
+      requiredLevel: 5,
+      price: 300,
+    },
+    {
+      id: "astor_front_overdrive_03",
+      name: "OverDrive III",
+      icon: require("@/assets/images/components/componentsIcons/astor/frontBumpers/overdrive_03.png"),
+      image: require("@/assets/images/cars/carroceria/astor/frontBumper/front_bumper_overdrive-03.png"),
+      requiredLevel: 7,
+      price: 400,
+    },
+  ],
+  rearBumpers: [
+    {
+      id: "astor_rear_sport_01",
+      name: "Sport I",
+      icon: require("@/assets/images/components/componentsIcons/astor/rearBumpers/rear_sport_01.png"),
+      image: require("@/assets/images/cars/carroceria/astor/rearBumper/rear_sport_01.png"),
+      requiredLevel: 2,
+      price: 150,
+    },
+    {
+      id: "astor_rear_sport_02",
+      name: "Sport II",
+      icon: require("@/assets/images/components/componentsIcons/astor/rearBumpers/rear_sport_02.png"),
+      image: require("@/assets/images/cars/carroceria/astor/rearBumper/rear_sport_02.png"),
+      requiredLevel: 5,
+      price: 0,
+    },
+    {
+      id: "astor_rear_sport_03",
+      name: "Sport III",
+      icon: require("@/assets/images/components/componentsIcons/astor/rearBumpers/rear_sport_03.png"),
+      image: require("@/assets/images/cars/carroceria/astor/rearBumper/rear_sport_03.png"),
+      requiredLevel: 7,
+      price: 400,
+    },
+    {
+      id: "astor_rear_overdrive_01",
+      name: "OverDrive I",
+      icon: require("@/assets/images/components/componentsIcons/astor/rearBumpers/overdrive_01.png"),
+      image: require("@/assets/images/cars/carroceria/astor/rearBumper/rear_bumper_overdrive-01.png"),
+      requiredLevel: 2,
+      price: 150,
+    },
+    {
+      id: "astor_rear_overdrive_02",
+      name: "OverDrive II",
+      icon: require("@/assets/images/components/componentsIcons/astor/rearBumpers/overdrive_02.png"),
+      image: require('@/assets/images/cars/carroceria/astor/rearBumper/overdrive-02/base.png'),
+      accentImage: require('@/assets/images/cars/carroceria/astor/rearBumper/overdrive-02/accent.png'),
+      requiredLevel: 5,
+      price: 0,
+    },
+    {
+      id: "astor_rear_overdrive_03",
+      name: "OverDrive III",
+      icon: require("@/assets/images/components/componentsIcons/astor/rearBumpers/overdrive_03.png"),
+      image: require("@/assets/images/cars/carroceria/astor/rearBumper/rear_bumper_overdrive-03.png"),
+      requiredLevel: 7,
+      price: 400,
+    },
+  ],
+  spoilers: [
+    {
+      id: "astor_spoiler_sport_01",
+      name: "Sport I",
+      icon: require("@/assets/images/components/componentsIcons/astor/spoilers/astor_spoiler_sport_01.png"),
+      image: require("@/assets/images/cars/carroceria/astor/spoiler/astor_spoiler_sport_01.png"),
+      requiredLevel: 2,
+      price: 150,
+    },
+    {
+      id: "astor_spoiler_sport_02",
+      name: "Sport II",
+      icon: require("@/assets/images/components/componentsIcons/astor/spoilers/astor_spoiler_sport_02.png"),
+      image: require("@/assets/images/cars/carroceria/astor/spoiler/astor_spoiler_sport_02.png"),
+      requiredLevel: 5,
+      price: 300,
+    },
+    {
+      id: "astor_spoiler_sport_03",
+      name: "Sport III",
+      icon: require("@/assets/images/components/componentsIcons/astor/spoilers/astor_spoiler_sport_03.png"),
+      image: require("@/assets/images/cars/carroceria/astor/spoiler/astor_spoiler_sport_03.png"),
+      requiredLevel: 7,
+      price: 400,
+    },
+    {
+      id: "astor_spoiler_overdrive_01",
+      name: "OverDrive I",
+      icon: require("@/assets/images/components/componentsIcons/astor/spoilers/overdrive_01.png"),
+      image: require('@/assets/images/cars/carroceria/astor/spoiler/overdrive-01/base.png'),
+      accentImage: require('@/assets/images/cars/carroceria/astor/spoiler/overdrive-01/accent.png'),
+      requiredLevel: 2,
+      price: 150,
+    },
+    {
+      id: "astor_spoiler_overdrive_02",
+      name: "OverDrive II",
+      icon: require("@/assets/images/components/componentsIcons/astor/spoilers/overdrive_02.png"),
+      image: require("@/assets/images/cars/carroceria/astor/spoiler/spoiler_overdrive_02.png"),
+      requiredLevel: 5,
+      price: 300,
+    },
+    {
+      id: "astor_spoiler_overdrive_03",
+      name: "OverDrive III",
+      icon: require("@/assets/images/components/componentsIcons/astor/spoilers/overdrive_03.png"),
+      image: require("@/assets/images/cars/carroceria/astor/spoiler/spoiler_overdrive-03.png"),
+      requiredLevel: 7,
+      price: 400,
+    },
+    {
+      id: "astor_spoiler_overdrive_04",
+      name: "OverDrive IV",
+      icon: require("@/assets/images/components/componentsIcons/astor/spoilers/overdrive_04.png"),
+      image: require("@/assets/images/cars/carroceria/astor/spoiler/spoiler_overdrive-04.png"),
+      requiredLevel: 17,
+      price: 750,
+    },
+  ],
+  sideSkirts: [
+    {
+      id: "astor_sideSkirts_sport_01",
+      name: "Sport I",
+      icon: require("@/assets/images/components/componentsIcons/astor/sideSkirts/astor_sideSkirts_sport_01.png"),
+      image: require("@/assets/images/cars/carroceria/astor/sideSkirt/astor_sideSkirts_sport_01.png"),
+      requiredLevel: 2,
+      price: 150,
+    },
+    {
+      id: "astor_sideSkirts_sport_02",
+      name: "Sport II",
+      icon: require("@/assets/images/components/componentsIcons/astor/sideSkirts/astor_sideSkirts_sport_02.png"),
+      image: require("@/assets/images/cars/carroceria/astor/sideSkirt/astor_sideSkirts_sport_02.png"),
+      requiredLevel: 5,
+      price: 300,
+    },
+    {
+      id: "astor_sideSkirts_sport_03",
+      name: "Sport III",
+      icon: require("@/assets/images/components/componentsIcons/astor/sideSkirts/astor_sideSkirts_sport_03.png"),
+      image: require("@/assets/images/cars/carroceria/astor/sideSkirt/astor_sideSkirts_sport_03.png"),
+      requiredLevel: 7,
+      price: 400,
+    },
+    {
+      id: "astor_sideSkirts_overdrive_01",
+      name: "OverDrive I",
+      icon: require("@/assets/images/components/componentsIcons/astor/sideSkirts/overdrive_01.png"),
+      image: require("@/assets/images/cars/carroceria/astor/sideSkirt/side_skirt_overdrive-01.png"),
+      requiredLevel: 2,
+      price: 150,
+    },
+    {
+      id: "astor_sideSkirts_overdrive_02",
+      name: "OverDrive II",
+      icon: require("@/assets/images/components/componentsIcons/astor/sideSkirts/overdrive_02.png"),
+      image: require("@/assets/images/cars/carroceria/astor/sideSkirt/side_skirt_overdrive-02.png"),
+      requiredLevel: 10,
+      price: 500,
+    },
+    {
+      id: "astor_sideSkirts_overdrive_03",
+      name: "OverDrive III",
+      icon: require("@/assets/images/components/componentsIcons/astor/sideSkirts/overdrive_03.png"),
+      image: require("@/assets/images/cars/carroceria/astor/sideSkirt/side_skirt_overdrive-03.png"),
+      requiredLevel: 17,
+      price: 750,
+    },
+  ],
+  // Decalques NOVOS do astor: price = custo em SPRAY (não chips/engrenagens).
+  decalques: [
+    {
+      id: "astor_wild_claws",
+      name: "Wild Claws",
+      icon: ASTOR_DECAL_IMAGES.wild_claws,
+      image: ASTOR_DECAL_IMAGES.wild_claws,
+      requiredLevel: 3,
+      price: 30,
+    },
+    {
+      id: "astor_desert_storm",
+      name: "Desert Storm",
+      icon: ASTOR_DECAL_IMAGES.desert_storm,
+      image: ASTOR_DECAL_IMAGES.desert_storm,
+      requiredLevel: 4,
+      price: 45,
+    },
+    {
+      id: "astor_toxic_mud",
+      name: "Toxic Mud",
+      icon: ASTOR_DECAL_IMAGES.toxic_mud,
+      image: ASTOR_DECAL_IMAGES.toxic_mud,
+      requiredLevel: 6,
+      price: 60,
+    },
+    {
+      id: "astor_skull_rider",
+      name: "Skull Rider",
+      icon: ASTOR_DECAL_IMAGES.skull_rider,
+      image: ASTOR_DECAL_IMAGES.skull_rider,
+      requiredLevel: 9,
+      price: 75,
+    },
+    {
+      id: "astor_dune_racer",
+      name: "Dune Racer",
+      icon: ASTOR_DECAL_IMAGES.dune_racer,
+      image: ASTOR_DECAL_IMAGES.dune_racer,
+      requiredLevel: 11,
+      price: 90,
+    },
+    {
+      id: "astor_overdrive_01",
+      name: "OverDrive I",
+      icon: require("@/assets/images/components/componentsIcons/astor/decalques/overdrive_01.png"),
+      image: ASTOR_DECAL_IMAGES.overdrive_01,
+      requiredLevel: 7,
+      price: 150,
+    },
+    {
+      id: "astor_overdrive_02",
+      name: "OverDrive II",
+      icon: require("@/assets/images/components/componentsIcons/astor/decalques/overdrive_02.png"),
+      image: ASTOR_DECAL_IMAGES.overdrive_02,
+      requiredLevel: 10,
+      price: 500,
+    },
+    {
+      id: "astor_overdrive_03",
+      name: "OverDrive III",
+      icon:require("@/assets/images/components/componentsIcons/astor/decalques/overdrive_03.png"),
+      image: ASTOR_DECAL_IMAGES.overdrive_03,
+      requiredLevel: 17,
+      price: 750,
+    },
+  ],
+};

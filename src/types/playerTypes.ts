@@ -15,6 +15,8 @@ export type EquippedCarEquipment = {
   decalque?: string | null;
   /** Cor sólida aplicada ao PNG branco. */
   decalColor?: string;
+  /** Cor por ID de equipamento, inclusive quando a peça está desequipada. */
+  accentColors?: Record<string, string>;
 };
 
 export type CarPaintConfiguration = {
@@ -81,7 +83,7 @@ export type CarStat =
 export type PartCategory = 'motor' | 'spray' | 'engrenagem';
 
 // Cor é propriedade visual, não é um slot de equipamento.
-export type EquipmentSlot = Exclude<keyof EquippedCarEquipment, 'decalColor'>;
+export type EquipmentSlot = Exclude<keyof EquippedCarEquipment, 'decalColor' | 'accentColors'>;
 
 export type CustomizationPurchaseResult =
   | 'success'

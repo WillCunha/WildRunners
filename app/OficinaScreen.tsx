@@ -7,8 +7,9 @@ import { useLanguage } from '@/context/LanguageContext';
 import { beginOnlinePlayerMutation, confirmOnlinePlayerMutation } from '@/src/services/sync/onlinePlayerMutation';
 import { usePlayerStore } from '@/src/store/playerStore';
 import type { EquippedCarEquipment, PaintFinishId } from '@/src/types/playerTypes';
-import { getAvailableEquipmentCategories, type EquipmentCategory } from '@/src/utils/carEquipments';
+import { getAvailableEquipmentCategories, type EquipmentCategory, type CarEquipment } from '@/src/utils/carEquipments';
 import { carMaps } from '@/src/utils/carMaps';
+import { getEquipmentAccentColor } from '@/src/utils/equipmentAccent';
 import { CAR_PAINT_FINISHES, DEFAULT_CAR_PAINT } from '@/src/utils/carPaints';
 import { getPlayerLevel } from '@/src/utils/progression';
 import { StatusBar } from 'expo-status-bar';
@@ -472,19 +473,26 @@ export default function OficinaScreen() {
         setSelectedFinishId(previewPaint.finishId);
     };
 
-    const handleEquipmentAction = async (category: ReturnType<typeof getAvailableEquipmentCategories>[number], item: any) => {
+    const handleEquipmentAction = async (
+        category: ReturnType<typeof getAvailableEquipmentCategories>[number],
+        item: CarEquipment,
+    ) => {
+        const accentColor = item.accentImage != null
+            ? getEquipmentAccentColor(previewEquipment, item)
+            : undefined;
         const before = await beginWorkshopMutation();
         if (!before) return;
 
         const owned = ownedCar.customization?.ownedEquipment?.includes(item.id) ?? false;
         const result = owned
-            ? (setEquippedEquipment(String(carId), category.slot, item.id) ? 'equipped' : 'invalid')
+            ? (setEquippedEquipment(String(carId), category.slot, item.id, accentColor) ? 'equipped' : 'invalid')
             : purchaseAndEquipEquipment(
                 String(carId),
                 category.slot,
                 item.id,
                 item.requiredLevel,
                 item.price,
+                accentColor,
             );
 
         if (result === 'level_locked') {
@@ -521,9 +529,11 @@ export default function OficinaScreen() {
 
         if (!(await confirmWorkshopMutation(before))) return;
 
-        const nextEquipment = { ...previewEquipment, [category.slot]: item.id };
-        setPreviewEquipment(nextEquipment);
-        setSelectedEquipment(nextEquipment);
+        const confirmedEquipment = usePlayerStore.getState().profile?.garage?.[carId]?.customization?.equipment;
+        if (confirmedEquipment) {
+            setPreviewEquipment(confirmedEquipment);
+            setSelectedEquipment(confirmedEquipment);
+        }
     };
 
     // O toque no desenho/cor é somente uma PRÉVIA. Um único clique neste botão
@@ -923,9 +933,11 @@ export default function OficinaScreen() {
 
                                                                 if (!(await confirmWorkshopMutation(before))) return;
 
-                                                                const next = { ...previewEquipment, [category.slot]: null };
-                                                                setPreviewEquipment(next);
-                                                                setSelectedEquipment(next);
+                                                                const confirmed = usePlayerStore.getState().profile?.garage?.[carId]?.customization?.equipment;
+                                                                if (confirmed) {
+                                                                    setPreviewEquipment(confirmed);
+                                                                    setSelectedEquipment(confirmed);
+                                                                }
                                                             }}
                                                         >
                                                             <Text style={styles.equipmentName}>
@@ -956,7 +968,7 @@ export default function OficinaScreen() {
                                                                             </Text>
                                                                         </View>
                                                                     </TouchableOpacity>
-                                                                    {category.key !== 'decalques' && (
+                                                                    {category.key !== 'decalques' && item.accentImage == null && (
                                                                         <TouchableOpacity
                                                                             disabled={locked || equipped}
                                                                             style={[styles.equipmentAction, (locked || equipped) && styles.equipmentActionDisabled]}
@@ -968,6 +980,49 @@ export default function OficinaScreen() {
                                                                 </View>
                                                             );
                                                         })}
+                                                        {category.key !== 'decalques' && (() => {
+                                                            const item = category.items.find(candidate =>
+                                                                candidate.id === previewEquipment[category.slot]
+                                                            );
+                                                            if (!item || item.accentImage == null) return null;
+                                                            const installed = savedEquipment[category.slot] === item.id;
+                                                            const currentColor = getEquipmentAccentColor(previewEquipment, item);
+                                                            const savedColor = getEquipmentAccentColor(savedEquipment, item);
+                                                            const unchanged = installed && savedColor === currentColor;
+                                                            const owned = ownedCar.customization?.ownedEquipment?.includes(item.id) ?? false;
+                                                            const locked = !owned && playerLevel < item.requiredLevel;
+                                                            const disabled = locked || unchanged;
+                                                            return (
+                                                                <View style={styles.decalEditor}>
+                                                                    <Text style={styles.customSectionTitle}>{item.name.toUpperCase()}</Text>
+                                                                    <Text style={styles.customSectionTitle}>COR DOS DETALHES</Text>
+                                                                    <CarColorPicker
+                                                                        key={item.id}
+                                                                        width={Math.max(100, Math.min(220, width * 0.32))}
+                                                                        value={currentColor}
+                                                                        onChange={color => setPreviewEquipment(current => ({
+                                                                            ...current,
+                                                                            accentColors: {
+                                                                                ...current.accentColors,
+                                                                                [item.id]: color,
+                                                                            },
+                                                                        }))}
+                                                                    />
+                                                                    <TouchableOpacity
+                                                                        disabled={disabled}
+                                                                        style={[styles.applyCustomizationButton, disabled && styles.equipmentActionDisabled]}
+                                                                        onPress={() => handleEquipmentAction(category, item)}
+                                                                    >
+                                                                        <Text style={styles.applyCustomizationButtonText}>
+                                                                            {locked ? `🔒 ${t('workshop.level')} ${item.requiredLevel}`
+                                                                                : unchanged ? t('workshop.equipped')
+                                                                                : owned ? t('workshop.apply')
+                                                                                : `${t('workshop.buy')} • 🎨 ${item.price}`}
+                                                                        </Text>
+                                                                    </TouchableOpacity>
+                                                                </View>
+                                                            );
+                                                        })()}
                                                         {category.key === 'decalques' && (
                                                             <View style={styles.decalEditor}>
                                                                 <Text style={styles.customSectionTitle}>COR DO DECALQUE</Text>

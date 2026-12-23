@@ -1,4 +1,4 @@
-import {
+import type {
   CarPaintConfiguration,
   CarStat,
   CarUpgrades,
@@ -12,6 +12,8 @@ import {
 
 import { MAX_DECK_SIZE, STARTER_CARD_IDS, getCardDefinition } from '@/src/utils/cardMap';
 import { getPlayerLevel } from '@/src/utils/progression';
+import { getAvailableEquipmentCategories } from '@/src/utils/carEquipments';
+import { isHexColor, normalizeAccentColors } from '@/src/utils/equipmentAccent';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
@@ -130,12 +132,14 @@ type PlayerState = {
     itemId: string,
     requiredLevel: number,
     cost: number,
+    accentColor?: string,
   ) => CustomizationPurchaseResult;
 
   setEquippedEquipment: (
     carId: string,
     slot: EquipmentSlot,
     itemId: string | null,
+    accentColor?: string,
   ) => boolean;
 
   /** Apenas altera o estado local; confirmar no Firestore via confirmOnlinePlayerMutation. */
@@ -213,8 +217,15 @@ const sanitizeReward = (value: number) =>
   Math.max(0, Math.floor(value));
 
 
-const isValidHexColor = (value: string) =>
-  /^#[0-9A-Fa-f]{6}$/.test(value);
+const isValidHexColor = isHexColor;
+
+/** A cor nunca pode ser aplicada a uma peça de outro carro/slot ou sem camada. */
+const canPaintEquipment = (carId: string, slot: EquipmentSlot, itemId: string | null, color: string) =>
+  slot !== 'decalque' && isHexColor(color) && !!itemId &&
+  getAvailableEquipmentCategories(carId).some(category =>
+    category.slot === slot &&
+    category.items.some(item => item.id === itemId && item.accentImage != null)
+  );
 
 const normalizeCustomization = (car: any): CarUpgrades => ({
   ...car,
@@ -249,6 +260,9 @@ const normalizeCustomization = (car: any): CarUpgrades => ({
       decalColor: isValidHexColor(car?.customization?.equipment?.decalColor)
         ? car.customization.equipment.decalColor.toUpperCase()
         : '#FFFFFF',
+      ...(car?.customization?.equipment?.accentColors != null ? {
+        accentColors: normalizeAccentColors(car.customization.equipment.accentColors),
+      } : {}),
     },
     ownedEquipment: Array.isArray(car?.customization?.ownedEquipment)
       ? car.customization.ownedEquipment
@@ -956,11 +970,14 @@ export const usePlayerStore = create<PlayerState>()(
         return 'success';
       },
 
-      purchaseAndEquipEquipment: (carId, slot, itemId, requiredLevel, cost) => {
+      purchaseAndEquipEquipment: (carId, slot, itemId, requiredLevel, cost, accentColor) => {
         const { profile } = get();
         if (!profile) return 'no_profile';
         const car = profile.garage?.[carId];
         if (!car || !itemId.trim()) return car ? 'invalid' : 'car_not_owned';
+        if (accentColor !== undefined && !canPaintEquipment(carId, slot, itemId, accentColor)) {
+          return 'invalid';
+        }
 
         const safeRequiredLevel = Math.max(1, Math.floor(requiredLevel));
         if (getPlayerLevel(profile.xp ?? 0) < safeRequiredLevel) return 'level_locked';
@@ -996,6 +1013,12 @@ export const usePlayerStore = create<PlayerState>()(
                     equipment: {
                       ...nextCar.customization.equipment,
                       [slot]: itemId,
+                      ...(accentColor !== undefined && itemId ? {
+                        accentColors: {
+                          ...nextCar.customization.equipment.accentColors,
+                          [itemId]: accentColor.toUpperCase(),
+                        },
+                      } : {}),
                     },
                   },
                 },
@@ -1008,13 +1031,14 @@ export const usePlayerStore = create<PlayerState>()(
         return alreadyOwned ? 'equipped' : 'success';
       },
 
-      setEquippedEquipment: (carId, slot, itemId) => {
+      setEquippedEquipment: (carId, slot, itemId, accentColor) => {
         const { profile } = get();
         if (!profile) return false;
         const car = profile.garage?.[carId];
         if (!car) return false;
         const normalized = normalizeCustomization(car);
         if (itemId && !normalized.customization.ownedEquipment.includes(itemId)) return false;
+        if (accentColor !== undefined && !canPaintEquipment(carId, slot, itemId, accentColor)) return false;
 
         set(state => {
           if (!state.profile) return state;
@@ -1033,6 +1057,12 @@ export const usePlayerStore = create<PlayerState>()(
                     equipment: {
                       ...nextCar.customization.equipment,
                       [slot]: itemId,
+                      ...(accentColor !== undefined && itemId ? {
+                        accentColors: {
+                          ...nextCar.customization.equipment.accentColors,
+                          [itemId]: accentColor.toUpperCase(),
+                        },
+                      } : {}),
                     },
                   },
                 },
