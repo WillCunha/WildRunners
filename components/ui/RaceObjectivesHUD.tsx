@@ -5,6 +5,7 @@ import {
   type RaceObjectiveResult,
 } from '@/src/utils/progression';
 import React from 'react';
+import { raceHudColors as HUD } from './raceHudTheme';
 import { StyleSheet, Text, View } from 'react-native';
 
 type Props = {
@@ -18,9 +19,9 @@ const difficultyLabel: Record<RaceObjectiveDifficulty, string> = {
 };
 
 const difficultyBorder: Record<RaceObjectiveDifficulty, string> = {
-  easy: '#52D273',
-  medium: '#FFD60A',
-  hard: '#FF5A5F',
+  easy: HUD.success,
+  medium: HUD.yellow,
+  hard: HUD.danger,
 };
 
 
@@ -35,7 +36,7 @@ export default function RaceObjectivesHUD({ objectives }: Props) {
           style={[
             styles.chip,
             {
-              borderLeftColor: difficultyBorder[objective.difficulty],
+              borderLeftColor: objective.completed ? HUD.success : difficultyBorder[objective.difficulty],
             },
             objective.completed && styles.chipDone,
           ]}
@@ -81,15 +82,14 @@ const styles = StyleSheet.create({
     minHeight: 31,
     paddingHorizontal: 7,
     paddingVertical: 4,
-    borderRadius: 8,
-    backgroundColor: 'rgba(8,8,12,0.56)',
+    borderRadius: 5,
+    backgroundColor: HUD.panel,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.16)',
+    borderColor: HUD.strokeSoft,
     borderLeftWidth: 3,
   },
   chipDone: {
-    backgroundColor: 'rgba(0,208,132,0.30)',
-    borderColor: 'rgba(0,208,132,0.72)',
+    backgroundColor: 'rgba(15, 43, 38, 0.94)',
   },
   mainRow: {
     flexDirection: 'row',
@@ -105,8 +105,8 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   label: {
-    color: '#FFFFFF',
-    fontSize: 8.5,
+    color: HUD.text,
+    fontSize: 9,
     fontWeight: '900',
   },
   metaRow: {
@@ -116,23 +116,23 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   difficulty: {
-    color: 'rgba(255,255,255,0.62)',
+    color: HUD.muted,
     fontSize: 7,
     fontWeight: '900',
   },
   progress: {
-    color: 'rgba(255,255,255,0.82)',
+    color: HUD.text,
     fontSize: 8,
     fontWeight: '900',
   },
   progressDone: {
-    color: '#FFFFFF',
+    color: HUD.success,
     fontSize: 10,
   },
   xp: {
     marginLeft: 5,
-    color: '#FFD60A',
-    fontSize: 8,
+    color: HUD.yellow,
+    fontSize: 9,
     fontWeight: '900',
   },
 });

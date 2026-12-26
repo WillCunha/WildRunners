@@ -1,0 +1,53 @@
+--- a/app/mapa.tsx
++++ b/app/mapa.tsx
+@@ -4617,6 +4617,8 @@
+                 if (!card) return null;
+                 const cost = card.cost;
+                 const hasboost = boost >= cost;
++                // A ref protege a execução; o state atualiza a apresentação do botão.
++                const swapLocked = cardId === 'swap' && activeSwap !== null;
+                 const jammed = playerStatus.current.empTimer > 0 &&
+                   (cardId === 'nitro_power' || cardId === 'shield');
+ 
+@@ -4643,11 +4645,12 @@
+                   <TouchableOpacity
+                     key={`${cardId}-${index}`}
+                     activeOpacity={0.9}
++                    disabled={swapLocked}
+                     onPress={() => handleUseCard(cardId)}
+                     style={[
+                       styles.dynamicCardBtn,
+-                      hasboost && !jammed && currentCooldown <= 0 && styles.dynamicCardBtnReady,
+-                      (!hasboost || jammed) && styles.dynamicCardBtnDisabled,
++                      hasboost && !jammed && !swapLocked && currentCooldown <= 0 && styles.dynamicCardBtnReady,
++                      !swapLocked && (!hasboost || jammed) && styles.dynamicCardBtnDisabled,
+                       isTutorial &&
+                         tutorialStep === 'card' &&
+                         index === 0 &&
+@@ -4672,6 +4675,11 @@
+                       resizeMode="contain"
+                       style={styles.deckCardImage}
+                     />
++                    {swapLocked && (
++                      <View pointerEvents="none" style={styles.swapLockMask}>
++                        <Text style={styles.swapLockIcon}>🔒</Text>
++                      </View>
++                    )}
+                     {jammed && (
+                       <View pointerEvents="none" style={styles.empCardMask}>
+                         <Text style={styles.empCardMaskText}>⚡ EMP</Text>
+@@ -4926,6 +4934,14 @@
+   },
+   dynamicCardBtnReady: { borderColor: HUD.nitro, borderBottomWidth: 2, borderBottomColor: HUD.nitro },
+   dynamicCardBtnDisabled: { opacity: 0.42 },
++  swapLockMask: {
++    ...StyleSheet.absoluteFillObject,
++    backgroundColor: 'rgba(9, 15, 24, 0.76)',
++    justifyContent: 'center',
++    alignItems: 'center',
++    zIndex: 12,
++  },
++  swapLockIcon: { color: '#FFF', fontSize: 19 },
+   cardCooldownMask: {
+     position: 'absolute',
+     bottom: 0,

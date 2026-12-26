@@ -38,6 +38,7 @@ interface CenarioBackgroundProps {
   mapId?: CenarioId;
   skyTheme?: SkyTheme;
   groundY: number;
+  sceneLift?: number;
 }
 
 
@@ -221,15 +222,26 @@ const CENARIOS: Partial<Record<CenarioId, CenarioAssets>> = {
    COMPONENTE
 ========================================================= */
 
-const FAR_PARALLAX_FACTOR = 0.18;
-const LANDMARK_PARALLAX_FACTOR = 0.46;
+// Preserva o ritmo da cidade próxima e separa melhor os planos distantes.
+const FAR_PARALLAX_FACTOR = 0.12;
+const LANDMARK_PARALLAX_FACTOR = 0.38;
 const NEAR_PARALLAX_FACTOR = 1.0;
+
+// Máscara alfa estática compartilhada: sem blur, shaders ou timers extras.
+const DEPTH_GRADIENT = require('@/assets/images/components/cenarios/shared/depth_gradient.png');
+const ATMOSPHERE: Record<SkyTheme, { farOpacity: number; haze: string; hazeOpacity: number; contact: string }> = {
+  day:    { farOpacity: 0.61, haze: '#A9DDFF', hazeOpacity: 0.20, contact: '#263343' },
+  night:  { farOpacity: 0.58, haze: '#536A96', hazeOpacity: 0.15, contact: '#0D1428' },
+  sunset: { farOpacity: 0.62, haze: '#FFD2A4', hazeOpacity: 0.17, contact: '#453040' },
+  cloudy: { farOpacity: 0.59, haze: '#C2D3DA', hazeOpacity: 0.19, contact: '#303F4A' },
+};
 
 const CenarioBackground: React.FC<CenarioBackgroundProps> = ({
   travelX,
   mapId = 'sao_paulo',
   skyTheme = 'day',
   groundY,
+  sceneLift = 0,
 }) => {
   const {
     width: SCREEN_WIDTH,
@@ -247,18 +259,37 @@ const CenarioBackground: React.FC<CenarioBackgroundProps> = ({
     () => [styles.fullScreen, { width: SCREEN_WIDTH, height: SCREEN_HEIGHT }],
     [SCREEN_WIDTH, SCREEN_HEIGHT],
   );
+  const cityHeight = Math.max(0, groundY - sceneLift);
   const clipStyle = useMemo(
-    () => [styles.cityClip, { height: groundY }],
-    [groundY],
+    () => [styles.cityClip, { height: cityHeight }],
+    [cityHeight],
   );
 
   const cenario =
     CENARIOS[mapId] ??
     CENARIOS.sao_paulo!;
 
-  const skySource =
-    cenario.skies[skyTheme] ??
-    cenario.skies.day!;
+  // Se o céu solicitado ainda não possui arte, usa a paleta do céu real.
+  // Assim, os cenários diurnos existentes não recebem uma névoa noturna.
+  const effectiveSkyTheme: SkyTheme = cenario.skies[skyTheme] ? skyTheme : 'day';
+  const skySource = cenario.skies[effectiveSkyTheme] ?? cenario.skies.day!;
+  const atmosphere = ATMOSPHERE[effectiveSkyTheme];
+  const hazeStyle = useMemo(() => [
+    styles.depthGradient,
+    {
+      height: Math.round(cityHeight * 0.56),
+      tintColor: atmosphere.haze,
+      opacity: atmosphere.hazeOpacity,
+    },
+  ], [cityHeight, atmosphere]);
+  const contactStyle = useMemo(() => [
+    styles.depthGradient,
+    {
+      height: Math.min(14, cityHeight),
+      tintColor: atmosphere.contact,
+      opacity: 0.30,
+    },
+  ], [cityHeight, atmosphere]);
 
   /* =========================================================
      PARALLAX LIGADO À VELOCIDADE REAL
@@ -267,8 +298,8 @@ const CenarioBackground: React.FC<CenarioBackgroundProps> = ({
      playerSpeed.current. Não existe setState nem Animated.loop aqui.
 
      Cada camada deriva do MESMO deslocamento com uma profundidade:
-     - far:       18%
-     - landmarks: 46%
+     - far:       12%
+     - landmarks: 38%
      - near:      100%
 
      Animated.modulo mantém duas imagens repetidas em loop sem salto.
@@ -329,7 +360,17 @@ const CenarioBackground: React.FC<CenarioBackgroundProps> = ({
           translateX={farX}
           width={SCREEN_WIDTH}
           height={SCREEN_HEIGHT}
-          opacity={0.72}
+          lift={sceneLift}
+          opacity={atmosphere.farOpacity}
+        />
+
+        {/* Perspectiva atmosférica afeta só o céu e a cidade distante.
+            Os marcos e a cidade próxima continuam opacos e nítidos. */}
+        <Image
+          source={DEPTH_GRADIENT}
+          resizeMode="stretch"
+          fadeDuration={0}
+          style={hazeStyle}
         />
 
         <ParallaxLayer
@@ -337,6 +378,7 @@ const CenarioBackground: React.FC<CenarioBackgroundProps> = ({
           translateX={landmarkX}
           width={SCREEN_WIDTH}
           height={SCREEN_HEIGHT}
+          lift={sceneLift}
           opacity={1}
         />
 
@@ -345,7 +387,17 @@ const CenarioBackground: React.FC<CenarioBackgroundProps> = ({
           translateX={nearX}
           width={SCREEN_WIDTH}
           height={SCREEN_HEIGHT}
+          lift={sceneLift}
           opacity={1}
+        />
+
+        {/* Escurecimento discreto no encontro entre cidade e pista.
+            Fica atrás dos veículos e não toca na geometria da colisão. */}
+        <Image
+          source={DEPTH_GRADIENT}
+          resizeMode="stretch"
+          fadeDuration={0}
+          style={contactStyle}
         />
       </View>
     </View>
@@ -363,6 +415,7 @@ interface ParallaxLayerProps {
   translateX: ReturnType<typeof Animated.multiply>;
   width: number;
   height: number;
+  lift?: number;
   opacity?: number;
 }
 
@@ -376,6 +429,7 @@ const ParallaxLayer = memo(function ParallaxLayer({
   translateX,
   width,
   height,
+  lift = 0,
   opacity = 1,
 }: ParallaxLayerProps) {
   const imageStyle = useMemo(() => ({ width, height }), [width, height]);
@@ -384,12 +438,13 @@ const ParallaxLayer = memo(function ParallaxLayer({
       styles.parallaxStrip,
       {
         width: width * 2,
+        top: -lift,
         height,
         opacity,
         transform: [{ translateX }],
       },
     ],
-    [width, height, opacity, translateX],
+    [width, height, lift, opacity, translateX],
   );
 
   return (
@@ -417,6 +472,14 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     overflow: 'hidden',
+  },
+
+  depthGradient: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: '100%',
   },
 
   parallaxStrip: {
